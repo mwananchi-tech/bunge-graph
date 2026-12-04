@@ -2,6 +2,8 @@
 
 A graph visualization of Kenya's 13th Parliament: every member and everything they spoke on.
 
+Live at **[bunge-graph.mwananchi.tech](https://bunge-graph.mwananchi.tech)**.
+
 ## How it works
 
 `site/` is a static page with no framework and no build step: `index.html`, `style.css` and vanilla JS in `site/js/`, drawn on a canvas with [d3](https://d3js.org) for zoom and animation, plus pre-built data. Nothing runs on the server. The JS files are classic scripts loaded in order and share top-level scope, so a file may only call later files' functions from inside functions, not at load time.
