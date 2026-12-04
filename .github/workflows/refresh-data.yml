@@ -1,0 +1,75 @@
+name: Refresh data
+
+# Rebuilds site/ from the Bunge Hub database every two weeks and commits the
+# result; the push to main redeploys the site on Vercel. Runs on the 2nd and
+# 16th at 06:00 UTC, the day after msingi's scheduled ingestion (1st and 15th),
+# so new sittings are included.
+#
+# Needs one repository secret:
+#   DATABASE_URL  the Bunge Hub Postgres connection string (a read-only role
+#                 is enough: every query runs in a READ ONLY session)
+# Until it is set, the workflow exits successfully with a notice.
+
+on:
+  schedule:
+    - cron: "0 6 2,16 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check configuration
+        id: cfg
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::DATABASE_URL is not set; skipping the data refresh."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v6
+        if: steps.cfg.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v6
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install tools
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          npm ci
+          npx playwright install --with-deps chromium-headless-shell
+
+      - name: Rebuild data
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: bash scripts/update.sh
+
+      - name: Commit changes
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          git add site
+          if git diff --cached --quiet; then
+            echo "::notice::Data unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh data ($(date -u +%Y-%m-%d))"
+          git push

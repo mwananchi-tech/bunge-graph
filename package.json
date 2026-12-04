@@ -1,0 +1,16 @@
+{
+  "name": "bunge-graph",
+  "private": true,
+  "type": "module",
+  "description": "Every member of Kenya's 13th Parliament and everything they spoke on, as one interactive graph.",
+  "scripts": {
+    "serve": "python3 -m http.server 8000 --directory site",
+    "data": "bash scripts/update.sh",
+    "deploy": "npx --yes vercel@latest deploy --prod",
+    "deploy:preview": "npx --yes vercel@latest deploy"
+  },
+  "devDependencies": {
+    "d3-force": "3.0.0",
+    "playwright": "1.57.0"
+  }
+}

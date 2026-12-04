@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bunge Graph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="logo.png">
+<meta name="theme-color" content="#18140f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#" aria-label="Bunge Graph, show everyone"><img src="logo.png" alt=""><span>Bunge Graph</span></a>
+  <span class="tag">13th Parliament · experimental · built on <a href="https://bunge-hub.mwananchi.tech" target="_blank" rel="noopener">Bunge Hub ↗</a></span>
+  <div class="hright">
+  <div class="search">
+    <input id="q" type="search" placeholder="Find a member, county or party" autocomplete="off" aria-label="Find a member" role="combobox" aria-expanded="false" aria-controls="sugg">
+    <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+  </div>
+  <button id="rand" type="button">Random</button>
+  </div>
+</header>
+<section id="web" aria-label="Every member and everything they spoke on">
+<button type="button" id="fopen" aria-controls="fp" aria-expanded="false" hidden>Filters</button>
+<aside id="fp" aria-label="Filters">
+  <div class="fhead"><h2>Filters</h2><span style="display:flex;gap:6px"><button type="button" class="mini" id="freset">Reset all</button><button type="button" class="mini" id="fclose" aria-controls="fp" aria-expanded="true">Collapse</button></span></div>
+  <p class="count" id="fcount">Loading…</p>
+  <fieldset><legend>House <span><button type="button" class="mini" data-all="h">Select all</button> <button type="button" class="mini" data-none="h">Clear</button></span></legend><div id="f-h"></div></fieldset>
+  <fieldset><legend>Standing <span><button type="button" class="mini" data-all="end">Select all</button> <button type="button" class="mini" data-none="end">Clear</button></span></legend><div id="f-end"></div></fieldset>
+  <fieldset><legend>Seat <span><button type="button" class="mini" data-all="st">Select all</button> <button type="button" class="mini" data-none="st">Clear</button></span></legend><div id="f-st"></div></fieldset>
+  <fieldset><legend>Party <span><button type="button" class="mini" data-all="party">Select all</button> <button type="button" class="mini" data-none="party">Clear</button></span></legend>
+    <input class="fsearch" id="fs-party" type="search" placeholder="Find a party" aria-label="Find a party"><div class="scrollbox" id="f-party"></div></fieldset>
+  <fieldset><legend>County <span><button type="button" class="mini" data-all="county">Select all</button> <button type="button" class="mini" data-none="county">Clear</button></span></legend>
+    <input class="fsearch" id="fs-county" type="search" placeholder="Find a county" aria-label="Find a county"><div class="scrollbox" id="f-county"></div></fieldset>
+  <fieldset><legend>Contributions <span><button type="button" class="mini" data-all="cat">Select all</button> <button type="button" class="mini" data-none="cat">Clear</button></span></legend><div id="f-cat"></div></fieldset>
+  <fieldset><legend>Activity</legend>
+    <label class="hint" for="f-min">At least this many recorded speeches</label>
+    <select id="f-min"><option value="0">Any</option><option value="1">1 or more</option><option value="50">50+</option><option value="100">100+</option><option value="250">250+</option><option value="500">500+</option><option value="1000">1,000+</option></select>
+    <label class="opt" style="margin-top:8px"><input type="checkbox" id="f-sp"><span>Sponsored at least one bill</span></label>
+  </fieldset>
+</aside>
+  <canvas id="wc"></canvas>
+  <div class="webload" id="wl">Loading everyone…</div>
+  <div class="empty" id="empty" hidden>No member matches these filters.</div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="card" id="card">
+    <button type="button" class="open" id="cardo" aria-expanded="false">Legend</button>
+    <div class="body2"><button type="button" class="cx" id="cardx" aria-expanded="true">Collapse</button><b>Every member, every item they spoke on.</b> Faces are members, sized by speeches and ringed by seat; dots are bills and topics; each line is one member speaking on one item. Hover a face to trace their links; click it to pull out their graph. Black-and-white photos mark members who have died. Scroll or pinch to zoom.
+    <div class="lg" id="wleg"></div></div>
+  </div>
+  <aside id="dr" hidden aria-live="polite"></aside>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/draw.js" defer></script>
+<script src="js/camera.js" defer></script>
+<script src="js/member.js" defer></script>
+<script src="js/filters.js" defer></script>
+<script src="js/search.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
