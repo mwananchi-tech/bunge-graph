@@ -1,8 +1,6 @@
 # Bunge Graph
 
-Every member of Kenya's 13th Parliament and everything they spoke on, as one interactive graph. Faces are members, ringed by seat; dots are bills and topics; each line is one member speaking on one item. Click a face to pull out that member's own graph, with AI summaries of each contribution and links to [Bunge Hub](https://bunge-hub.mwananchi.tech).
-
-An experimental side project built on the [msingi](https://github.com/mwananchi-tech/msingi) / Bunge Hub database.
+A graph visualization of Kenya's 13th Parliament: every member and everything they spoke on.
 
 ## How it works
 
@@ -30,9 +28,3 @@ To refresh the data you need Node 22, Python 3, `psql` and Playwright's Chromium
 npm ci && npx playwright install chromium-headless-shell
 DATABASE_URL=postgres://… npm run data
 ```
-
-## Deploy
-
-Vercel serves `site/` as-is (see `vercel.json`). `npm run deploy` ships to production and `npm run deploy:preview` makes a preview URL; both use the Vercel CLI through `npx`, so run `npx vercel login` once first. With the GitHub repo connected in Vercel, pushes to `main` also deploy. The [Refresh data](.github/workflows/refresh-data.yml) workflow rebuilds the data on the 2nd and 16th of each month and commits it; the push redeploys. It needs a `DATABASE_URL` repository secret.
-
-AI summaries can be wrong; the page links each one to its sitting on Bunge Hub.

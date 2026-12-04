@@ -2,7 +2,7 @@
   "name": "bunge-graph",
   "private": true,
   "type": "module",
-  "description": "Every member of Kenya's 13th Parliament and everything they spoke on, as one interactive graph.",
+  "description": "A graph visualization of Kenya's 13th Parliament: every member and everything they spoke on.",
   "scripts": {
     "serve": "python3 -m http.server 8000 --directory site",
     "data": "bash scripts/update.sh",
