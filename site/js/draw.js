@@ -44,7 +44,7 @@ function frame(){
       const off=lit&&!lit.has(a);ctx.globalAlpha=fade*(off?.25:1);
       const me=focus&&focus.t==='m'&&focus.j===a;
       faceAt(a,x,y,r,me?col.ink:ringOf(a),(me?4:2)*Math.max(1,k*.6),k);
-      if(k>1.4&&!off)label(m[a][1],x,y+r+13/k,k,12,600,col.ink);
+      if(k>1.4&&!off&&sel()==null)label(m[a][1],x,y+r+13/k,k,12,600,col.ink);
     }
   }
   if(iso&&iso.L){
@@ -72,6 +72,7 @@ function frame(){
     if(t>.5&&k*L.R0>22){ctx.globalAlpha=(t-.5)*2;label(m[ma][1],mx,my+L.R0+20/k,k,16,800,col.ink)}
   }
   ctx.globalAlpha=1;
+  if(!iso)itemLabels(k);
 }
 
 function isoLabels(L,k){

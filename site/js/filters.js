@@ -49,12 +49,14 @@ $('fs-party').addEventListener('input',()=>$('f-party').innerHTML=optsHTML('part
 $('fs-county').addEventListener('input',()=>$('f-county').innerHTML=optsHTML('county',$('fs-county').value));
 $('freset').addEventListener('click',()=>{F.h=F.end=F.st=F.party=F.county=null;F.cat=new Set(IC);F.min=0;F.sp=false;$('f-min').value='0';$('f-sp').checked=false;$('fs-party').value=$('fs-county').value='';filtersChanged()});
 let refit=0;
-function filtersChanged(){applyShow();renderFilters();setPanel(!$('fp').hidden,false);updateEmpty();paint();if(!iso){clearTimeout(refit);refit=setTimeout(()=>camTo(fitBox(homeBox()),650),250)}}
+function filtersChanged(){applyShow();renderFilters();setPanel(!$('fp').hidden,false);updateEmpty();
+  if(dr.dataset.mode==='item'){if(sel()==null)clearGlobal();else renderItemPanel(pinned.j)}
+  paint();if(!iso&&sel()==null){clearTimeout(refit);refit=setTimeout(()=>camTo(fitBox(homeBox()),650),250)}}
 function updateEmpty(){$('empty').hidden=!!iso||vm.some(v=>v)}
 function applyShow(){
   vm=G.m.map(r=>passes(BYID[r[0]])?1:0);iv=new Uint8Array(G.i.length);
   for(let r=0;r<G.e.length;r+=3)if(vm[G.e[r]])iv[G.e[r+1]]=1;
-  if(pinned&&(pinned.t==='m'?!vm[pinned.j]:!iv[pinned.j]))pinned=null;
+  if(pinned&&(pinned.t==='m'?!vm[pinned.j]:!iv[pinned.j]||!F.cat.has(G.i[pinned.j][0])))pinned=null;
   if(!iso)buildQT();
 }
 let panelWant=innerWidth>600;

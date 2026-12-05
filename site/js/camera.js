@@ -31,7 +31,7 @@ function isoLayout(a,data){
 /* ---------- camera + tween ---------- */
 const zoom=d3.zoom().scaleExtent([.04,10]).on('zoom',ev=>{T=ev.transform;paint()});
 d3.select(cv).call(zoom).on('dblclick.zoom',null);
-function viewArea(){const on=iso&&!dr.hidden,side=on&&W>720?Math.min(410,W):0,bottom=on&&W<=720?H*.56:0,fp=$('fp'),left=!on&&!fp.hidden&&W>600?fp.offsetWidth+24:0;return {left,w:W-side-left,h:H-bottom,top:16}}
+function viewArea(){const on=(iso||sel()!=null)&&!dr.hidden,side=on&&W>720?Math.min(410,W):0,bottom=on&&W<=720?H*.56:0,fp=$('fp'),left=!fp.hidden&&W>600?fp.offsetWidth+24:0;return {left,w:W-side-left,h:H-bottom,top:16}}
 function fitBox(box){if(!box)return null;const [x0,y0,x1,y1]=box;const v=viewArea(),s=Math.min(6,v.w/((x1-x0)*1.08+30),(v.h-v.top)/((y1-y0)*1.08+30));return d3.zoomIdentity.translate(v.left+v.w/2-s*(x0+x1)/2,v.top+(v.h-v.top)/2-s*(y0+y1)/2).scale(s)}
 function homeBox(){
   const con=[];for(let a=0;a<nM;a++)if(vm[a]&&G.mE[a].length)con.push(a);

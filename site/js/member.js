@@ -1,12 +1,12 @@
 // Isolating a member, hit testing, tooltips and the member panel. Loaded as classic scripts in order (see index.html), so they share top-level scope.
 /* ---------- isolate / release ---------- */
-async function isolate(a){
+async function isolate(a,selJ=null){
   if(!ready)return;
   const id=G.m[a][0];pinned=null;
   if(location.hash!=='#m-'+id)history.replaceState(null,'','#m-'+id);
   document.title=`${G.m[a][1]} · Bunge Graph`;
   iso={a,data:shards.get(id)||null,sel:null,view:'over',L:null,inM:new Uint8Array(nM),inI:new Uint8Array(G.i.length)};
-  card.hidden=true;$('empty').hidden=true;dr.hidden=false;renderDrawer();dr.scrollTop=0;
+  card.hidden=true;$('empty').hidden=true;dr.hidden=false;dr.dataset.mode='member';renderDrawer();dr.scrollTop=0;
   setPanel(false,false);$('fopen').hidden=true;
   if(!iso.data){
     const sk=parseInt(id.slice(0,8),16)%40;
@@ -17,12 +17,13 @@ async function isolate(a){
   const L=isoLayout(a,iso.data);iso.L=L;
   iso.inM[a]=1;for(const [p] of L.tgt){if(p<nM)iso.inM[p]=1;else iso.inI[p-nM]=1}
   const end=Float32Array.from(G.xy);for(const [p,[x,y]] of L.tgt){end[2*p]=x;end[2*p+1]=y}
+  if(selJ!=null&&iso.inI[selJ]){iso.sel=selJ;iso.view='item'}
   renderDrawer();tweenTo(end,0,900);camTo(fitBox(L.box),900);
 }
 function release(){
   if(!iso)return;
   history.replaceState(null,'',location.pathname+location.search);document.title='Bunge Graph';
-  const keep=iso;iso.sel=null;dr.hidden=true;card.hidden=false;$('fopen').hidden=true;setPanel(panelWant);
+  const keep=iso;iso.sel=null;dr.hidden=true;dr.dataset.mode='';card.hidden=false;$('fopen').hidden=true;setPanel(panelWant);
   tweenTo(Float32Array.from(G.xy),1,800,()=>{if(iso===keep)iso=null;updateEmpty()});
   camTo(fitBox(homeBox()),800);
 }
@@ -48,7 +49,7 @@ function tipFor(f){
     return `<b>${esc(r[1])}</b>${esc([houseName(r[2]),r[3]].filter(Boolean).join(' · '))}${gn?'<br>'+esc(gn):''}<br>${pk?`Spoke on ${pk.k} of the same items · click to switch`:`${plural(G.mE[f.j].length,'item')} · ${plural(r[5],'speech')}`}`}
   const it=items[f.j];
   if(iso){const r=G.mE[iso.a].find(r=>G.e[r+1]===f.j);return `<b>${esc(it[1])}</b>${esc(CATN[it[0]])} · ${plural(r?G.e[r+2]:0,'speech')} by ${esc(m[iso.a][1])}`}
-  return `<b>${esc(it[1])}</b>${esc(CATN[it[0]])} · ${plural(it[2],'member')} spoke on it`;
+  return `<b>${esc(it[1])}</b>${esc(CATN[it[0]])} · ${plural(it[2],'member')} spoke on it${sel()===f.j?'':' · click to select'}`;
 }
 cv.addEventListener('pointermove',ev=>{
   if(!ready||ev.buttons)return;const b=cv.getBoundingClientRect(),px=ev.clientX-b.left,py=ev.clientY-b.top;const f=pickAt(px,py);
@@ -62,10 +63,10 @@ cv.addEventListener('click',ev=>{
     if(f.t==='m'){if(f.j===iso.a){iso.sel=null;iso.view='over';renderDrawer();paint()}else isolate(f.j);return}
     selectItem(f.j);return;
   }
-  if(f&&f.t==='m'){isolate(f.j);return}
-  pinned=f;paint();
+  if(f&&f.t==='m'){clearGlobal();isolate(f.j);return}
+  if(f)selectGlobal(f.j);else clearGlobal();
 });
-addEventListener('keydown',e=>{if(e.key==='Escape'&&iso&&!e.target.closest('input'))release()});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.closest('input'))return;if(iso)release();else clearGlobal()});
 
 /* ---------- member drawer ---------- */
 function memberItem(j){
