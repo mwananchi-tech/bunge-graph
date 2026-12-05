@@ -59,7 +59,8 @@ function applyShow(){
 }
 let panelWant=innerWidth>600;
 function activeCount(){let n=0;for(const k of ['h','end','st','party','county'])if(F[k])n++;if(F.cat.size<IC.length)n++;if(F.min>0)n++;if(F.sp)n++;return n}
-function setPanel(open,remember=true){if(remember)panelWant=open;$('fp').hidden=!open;$('fopen').hidden=open;$('fopen').setAttribute('aria-expanded',open);const n=activeCount();$('fopen').innerHTML='Filters'+(n?`<b>${n}</b>`:'');$('fopen').setAttribute('aria-label',n?`Filters, ${n} active`:'Filters')}
+const FOPEN_IC=document.querySelector('#fopen svg').outerHTML;
+function setPanel(open,remember=true){if(remember)panelWant=open;$('fp').hidden=!open;$('fopen').hidden=open;$('fopen').setAttribute('aria-expanded',open);const n=activeCount();$('fopen').innerHTML=FOPEN_IC+'<span>Filters</span>'+(n?`<b>${n}</b>`:'');$('fopen').setAttribute('aria-label',n?`Filters, ${n} active`:'Filters')}
 $('fopen').addEventListener('click',()=>{setPanel(true);$('fclose').focus()});
 $('fclose').addEventListener('click',()=>{setPanel(false);$('fopen').focus()});
 setPanel(panelWant);
