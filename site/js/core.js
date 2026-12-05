@@ -10,7 +10,17 @@ const IC=['B','S','Q','M','C'];
 const fmtD=d=>{if(!d)return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
 const sumN=a=>a.reduce((s,o)=>s+(+o.n||0),0);
 const houseName=h=>h==='S'?'Senate':'National Assembly';
-const plural=(n,w)=>`${(+n).toLocaleString()} ${w}${+n===1?'':'s'}`;
+const plural=(n,w)=>`${(+n).toLocaleString()} ${+n===1?w:/(ch|sh|s|x)$/.test(w)?w+'es':w+'s'}`;
+/** Minimal, escape-first Markdown for AI summaries: headings, lists, **bold**, *italic*. */
+function md(src){
+  const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?![*\w])/g,'$1<em>$2</em>');
+  return String(src||'').split(/\n{2,}/).map(b=>{
+    const L=b.split('\n');
+    if(L.every(l=>/^\s*([-*•]|\d+[.)])\s+/.test(l)))return `<ul>${L.map(l=>`<li>${inline(l.replace(/^\s*([-*•]|\d+[.)])\s+/,''))}</li>`).join('')}</ul>`;
+    return L.map(l=>{const h=l.match(/^#{1,6}\s+(.*)$/);if(h){const t=h[1].replace(/^summary\s*:\s*/i,'').replace(/^["“]|["”]$/g,'');return t?`<h4>${inline(t)}</h4>`:''}
+      return `<p>${inline(l)}</p>`}).join('');
+  }).join('');
+}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const endName={'':'Serving',deceased:'Deceased',term_ended:'Term ended'};
 

@@ -77,7 +77,7 @@ function memberItem(j){
 function selectItem(j){iso.sel=j;iso.view='item';renderDrawer();paint();dr.scrollTop=0}
 function occHTML(o){
   const link=[o.sid?ext(bh('sittings',o.sid),'Sitting'):'',o.tid?ext(bh('topics',o.tid),'Topic'):''].filter(Boolean).join(' · ');
-  return `<div class="occ"><div class="d"><b>${esc(fmtD(o.d))}</b><span>${o.st?esc(o.st)+' · ':''}${plural(o.n||0,'speech')}</span></div>${o.s?`<p>${esc(o.s)}</p>`:'<p class="hint">No summary yet for this contribution.</p>'}${link}</div>`;
+  return `<div class="occ"><div class="d"><b>${esc(fmtD(o.d))}</b><span>${o.st?esc(o.st)+' · ':''}${plural(o.n||0,'speech')}</span></div>${o.s?md(o.s):'<p class="hint">No summary yet for this contribution.</p>'}${link}</div>`;
 }
 function groupItems(c){return iso.L?(iso.L.groups.find(g=>g.c===c)||{nodes:[]}).nodes:[]}
 function listHTML(c,f){

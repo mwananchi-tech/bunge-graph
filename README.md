@@ -16,7 +16,7 @@ Live at **[bunge-graph.mwananchi.tech](https://bunge-graph.mwananchi.tech)**.
 | Join into per-member files | `build.py` | `site/data/index.json`, `site/data/s/*.json` |
 | Download photos | `photos.sh` | `build/photos/` |
 | Pack photos into one sprite | `atlas.mjs` | `site/faces.jpg` |
-| Precompute the force layout | `layout.mjs` | `site/data/all.json` |
+| Precompute the force layout, shard bill and topic detail | `layout.mjs` | `site/data/all.json`, `site/data/i/*.json` |
 
 ## Run locally
 

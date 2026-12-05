@@ -29,17 +29,48 @@ function clearGlobal(){
   document.title='Bunge Graph';updateEmpty();paint();
 }
 
+const ishards=new Map();
+/** Bill or topic detail for item j (summary, sittings), from data/i/<j % 40>.json; undefined while loading. */
+function itemDetail(j){
+  const k=j%40;if(ishards.has(k)){const s=ishards.get(k);return s instanceof Promise?undefined:(s[j]||null)}
+  ishards.set(k,getJSON(`data/i/${k}.json`).then(s=>{ishards.set(k,s);if(sel()===j)renderItemPanel(j)},()=>{ishards.set(k,{});if(sel()===j)renderItemPanel(j)}));
+  return undefined;
+}
+/** A summary block; long ones start clamped with a Read more toggle. */
+const sumHTML=s=>s.length>450?`<div class="sum clamp">${md(s)}</div><button type="button" class="link more" aria-expanded="false">Read more</button>`:`<div class="sum">${md(s)}</div>`;
+const AI='<p class="ai">AI-generated from the Hansard and can be wrong. Check the sitting on Bunge Hub before quoting.</p>';
+function billMeta(j){const d=G.i[j][0]==='B'?itemDetail(j):null;if(!d)return '';const m=[d.num,d.stage?'now at '+d.stage:'',d.by?'sponsored by '+d.by:''].filter(Boolean).join(' · ');return m?`<p class="meta">${esc(m)}</p>`:''}
+function detailHTML(j){
+  const it=G.i[j],d=itemDetail(j);
+  if(d===undefined)return '<p class="hint">Loading summary…</p>';
+  if(!d)return '';
+  if(it[0]==='B'){
+    return `${d.s?`<h3>Summary</h3>${AI}${sumHTML(d.s)}`:''}`;
+  }
+  const n=d.length,withS=d.filter(o=>o.s).length,show=itemShowAll===j?d:d.slice(0,5);
+  return `<h3>${n===1?'Summary':`In ${plural(n,'sitting')}`}</h3>${withS?AI:''}
+  ${show.map(o=>`<div class="occ"><div class="d"><b>${esc(fmtD(o.d))}</b><span>${esc(houseName(o.h))}</span></div>${o.s?sumHTML(o.s):'<p class="hint">No summary yet for this sitting.</p>'}${ext(bh('sittings',o.sid),'Sitting')} · ${ext(bh('topics',o.tid),'Topic')}</div>`).join('')}
+  ${n>show.length?`<button type="button" class="mini" id="imore">Show all ${n} sittings</button>`:''}`;
+}
+let itemShowAll=null,whoN=20,whoFor=null;
 function renderItemPanel(j){
+  if(whoFor!==j){whoFor=j;whoN=20;itemShowAll=null}
   const it=G.i[j],sp=speakersOf(j),total=sp.reduce((s,x)=>s+x.w,0),hidden=sp.filter(x=>!vm[x.a]).length;
   const link=it[0]==='B'&&it[3]?ext(bh('bills',it[3]),'Bill on Bunge Hub'):ext(`${BH}/search?q=${encodeURIComponent(it[1])}`,'Find on Bunge Hub');
   dr.innerHTML=`<button type="button" class="back" id="iback">← Everyone</button>
   <p class="kind"><i style="background:var(${CATS[it[0]]})"></i>${esc(CATN[it[0]])}</p>
   <h2>${esc(it[1])}</h2>
-  <p class="meta">${plural(sp.length,'member')} spoke on it · ${plural(total,'speech')}${it[0]!=='B'?' · across every sitting with this title':''}</p>
+  ${billMeta(j)}<p class="meta">${plural(sp.length,'member')} spoke on it · ${plural(total,'speech')}${it[0]!=='B'?' · across every sitting with this title':''}</p>
   <p style="margin:8px 0 0">${link}</p>
+  ${detailHTML(j)}
   <h3>Who spoke</h3><p class="hint">Most speeches first. Pick a member to read their summaries for this ${it[0]==='B'?'bill':'item'}.${hidden?` ${plural(hidden,'member')} hidden by your filters.`:''}</p>
-  <ul class="list who">${sp.map(({a,w})=>{const r=G.m[a];return `<li data-a="${a}"${vm[a]?'':' class="off"'}><span>${esc(r[1])}<small>${esc([houseName(r[2]),r[3]].filter(Boolean).join(' · '))}</small></span><small>${w}</small></li>`}).join('')}</ul>`;
+  <ul class="list who">${sp.slice(0,whoN).map(({a,w})=>{const r=G.m[a];return `<li data-a="${a}"${vm[a]?'':' class="off"'}><span>${esc(r[1])}<small>${esc([houseName(r[2]),r[3]].filter(Boolean).join(' · '))}</small></span><small>${w}</small></li>`}).join('')}</ul>
+  ${sp.length>whoN?`<div class="pager"><button type="button" class="mini" id="wmore">Show ${Math.min(20,sp.length-whoN)} more</button><button type="button" class="mini" id="wall">Show all ${sp.length}</button><span class="hint">${whoN} of ${sp.length}</span></div>`:''}`;
   $('iback').addEventListener('click',clearGlobal);
+  const keep=fn=>()=>{const y=dr.scrollTop;fn();renderItemPanel(j);dr.scrollTop=y};
+  if($('wmore')){$('wmore').addEventListener('click',keep(()=>whoN+=20));$('wall').addEventListener('click',keep(()=>whoN=Infinity))}
+  dr.querySelectorAll('.more').forEach(b=>b.addEventListener('click',()=>{const s=b.previousElementSibling,open=s.classList.toggle('clamp');b.textContent=open?'Read more':'Show less';b.setAttribute('aria-expanded',!open)}));
+  const more=$('imore');if(more)more.addEventListener('click',()=>{itemShowAll=j;const y=dr.scrollTop;renderItemPanel(j);dr.scrollTop=y});
   dr.querySelector('.who').addEventListener('click',e=>{const li=e.target.closest('li[data-a]');if(!li)return;const a=+li.dataset.a;clearGlobal();isolate(a,j)});
 }
 

@@ -43,6 +43,17 @@ const sim = d3.forceSimulation(nodes)
   .stop();
 for (let k = 0; k < 400; k++) sim.tick();
 
+// Bill and topic detail, sharded by item index (data/i/<j % 40>.json), loaded when an item is selected.
+const detail = JSON.parse(fs.readFileSync("build/items.json", "utf8"));
+fs.rmSync(D + "i", { recursive: true, force: true });
+fs.mkdirSync(D + "i");
+const ish = {};
+items.forEach(([kind, label, , billId], j) => {
+  const v = kind === "B" ? detail.b[billId] : detail.t[kind + label.toLowerCase()];
+  if (v) (ish[j % 40] ??= {})[j] = v;
+});
+for (const [k, v] of Object.entries(ish)) fs.writeFileSync(`${D}i/${k}.json`, JSON.stringify(v));
+
 const m = index.map((r) => [r.id, r.name, r.h, r.party, faces[r.id] ?? -1, r.sp]);
 const xy = nodes.flatMap((n) => [Math.round(n.x), Math.round(n.y)]);
 fs.writeFileSync(D + "all.json", JSON.stringify({ m, i: items, e: E, xy }));

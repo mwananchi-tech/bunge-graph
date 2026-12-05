@@ -4,6 +4,7 @@ Reads build/csv/*.csv (from export.sh) and writes:
   site/data/index.json   one row per member (search, filters, ranking)
   site/data/s/<n>.json   per-member contributions, sharded into 40 files
   build/photos.txt       "<member id> <photo url>" lines for photos.sh
+  build/items.json       bill and topic summaries, which layout.mjs shards by item
 """
 
 import collections
@@ -29,6 +30,17 @@ def rows(name):
 
 def clean(s):
     return re.sub(r"\s+", " ", s or "").strip()
+
+
+def para(s):
+    """Like clean() but keeps paragraph and line breaks (summaries are Markdown)."""
+    out = []
+    for block in re.split(r"\n\s*\n", s or ""):
+        lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in block.split("\n")]
+        block = "\n".join(ln for ln in lines if ln)
+        if block:
+            out.append(block)
+    return "\n\n".join(out)
 
 
 def jl(s):
@@ -155,6 +167,25 @@ for k, v in shards.items():
 with open(OUT + "index.json", "w", encoding="utf-8") as f:
     json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
 os.makedirs("build", exist_ok=True)
+
+# Item-level detail for the bill/topic panel. Topics are keyed the way the
+# graph merges them: category + lower-cased title, across every sitting.
+items = {"b": {}, "t": collections.defaultdict(list)}
+for b in bills.values():
+    items["b"][b["id"]] = {"s": para(b["summary"]), "num": b["bill_number"], "y": b["year"], "stage": b["stage"], "by": clean(b["sponsor"])}
+spoken = {t for d in mt.values() for t in d}
+for tid, t in top.items():
+    if tid not in spoken:
+        continue
+    title = clean(t["title"]) or "Untitled"
+    s = sit.get(t["sitting_id"], {})
+    items["t"][cat(t["section_type"]) + title.lower()].append(
+        {"d": s.get("date", ""), "h": "S" if s.get("house", "").lower().startswith("senate") else "NA", "s": para(t["summary"]), "sid": t["sitting_id"], "tid": tid})
+for v in items["t"].values():
+    v.sort(key=lambda o: o["d"], reverse=True)
+with open("build/items.json", "w", encoding="utf-8") as f:
+    json.dump(items, f, ensure_ascii=False, separators=(",", ":"))
+
 with open("build/photos.txt", "w") as f:
     f.write("\n".join(photos) + "\n")
 print(f"{len(index)} members, {sum(1 for r in index if r['sp'] == 0)} without contributions, {len(shards)} shards")
