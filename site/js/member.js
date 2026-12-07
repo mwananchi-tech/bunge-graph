@@ -15,10 +15,10 @@ async function isolate(a,selJ=null){
     iso.data=shards.get(id)||null;
   }
   const L=isoLayout(a,iso.data);iso.L=L;
-  iso.inM[a]=1;for(const [p] of L.tgt){if(p<nM)iso.inM[p]=1;else iso.inI[p-nM]=1}
-  const end=Float32Array.from(G.xy);for(const [p,[x,y]] of L.tgt){end[2*p]=x;end[2*p+1]=y}
+  iso.inM[a]=1;for(const [p] of L.tgt)iso.inI[p-nM]=1;
+  const end=Float32Array.from(G.xy);
   if(selJ!=null&&iso.inI[selJ]){iso.sel=selJ;iso.view='item'}
-  renderDrawer();tweenTo(end,0,900);camTo(fitBox(L.box),900);
+  renderDrawer();tweenTo(end,0,700);camTo(fitBox(L.box),900);
 }
 function release(){
   if(!iso)return;
@@ -31,7 +31,7 @@ function release(){
 /* ---------- picking ---------- */
 function buildQT(){
   const pts=[];
-  if(iso&&iso.L){pts.push([pos[2*iso.a],pos[2*iso.a+1],'m',iso.a,iso.L.R0]);for(const [p] of iso.L.tgt)pts.push(p<nM?[pos[2*p],pos[2*p+1],'m',p,iso.L.nodeR.get(p)]:[pos[2*p],pos[2*p+1],'i',p-nM,iso.L.nodeR.get(p)])}
+  if(iso&&iso.L){pts.push([pos[2*iso.a],pos[2*iso.a+1],'m',iso.a,iso.L.R0]);for(const [p] of iso.L.tgt)pts.push([pos[2*p],pos[2*p+1],'i',p-nM,iso.L.nodeR.get(p)])}
   else{for(let a=0;a<nM;a++)if(vm[a])pts.push([pos[2*a],pos[2*a+1],'m',a,G.r[a]]);for(let j=0;j<G.i.length;j++)if(iv[j]&&F.cat.has(G.i[j][0]))pts.push([pos[2*(nM+j)],pos[2*(nM+j)+1],'i',j,2])}
   qt=d3.quadtree().x(d=>d[0]).y(d=>d[1]).addAll(pts);
 }

@@ -1,31 +1,27 @@
 // A member's isolated layout, plus camera fit, zoom and tweens. Loaded as classic scripts in order (see index.html), so they share top-level scope.
 /* ---------- isolation layout ---------- */
+/** A member's neighbourhood, in place: their items keep their positions in the full graph. */
 function isoLayout(a,data){
   const {e,i:items}=G,mx=G.xy[2*a],my=G.xy[2*a+1];
   const rows=G.mE[a].map(r=>({p:nM+e[r+1],j:e[r+1],w:e[r+2]}));
   const maxw=d3.max(rows,d=>d.w)||1,groups=[];
   for(const c of IC){
     const nodes=rows.filter(d=>items[d.j][0]===c).sort((x,y)=>y.w-x.w);
-    nodes.forEach(n=>n.r=1.8+5.5*Math.sqrt(n.w/maxw));
-    if(nodes.length)groups.push({c,nodes,s:7.5});
+    nodes.forEach(n=>n.r=1.6+4.4*Math.sqrt(n.w/maxw));
+    if(nodes.length)groups.push({c,nodes});
   }
+  // peers are listed in the panel only; on the canvas they fade with everyone else
   const peers=((data&&data.peers)||[]).map(p=>({p:AIDX.get(p.id),w:p.k})).filter(d=>d.p!=null&&d.p!==a);
-  if(peers.length){const mk=d3.max(peers,d=>d.w);peers.forEach(n=>n.r=8+8*Math.sqrt(n.w/mk));groups.push({c:'P',nodes:peers,s:27})}
-  const R0=30;groups.forEach(g=>{g.rc=g.s*Math.sqrt(g.nodes.length)+6;g.wt=g.rc+40});
-  const tot=d3.sum(groups,g=>g.wt)||1;let acc=-Math.PI/2;
-  const tgt=new Map(),nodeR=new Map();
-  for(const g of groups){
-    const sec=2*Math.PI*g.wt/tot;g.ang=acc+sec/2;acc+=sec;
-    const D=Math.max(R0+g.rc+90,(g.rc+18)/Math.sin(Math.min(sec/2,1.4)));
-    const ux=Math.cos(g.ang),uy=Math.sin(g.ang);
-    g.cx=mx+ux*D;g.cy=my+uy*D;g.hx=mx+ux*(D-g.rc-16);g.hy=my+uy*(D-g.rc-16);
-    g.nodes.forEach((n,i)=>{const rr=g.s*Math.sqrt(i+.5),th=i*2.399963+g.ang;tgt.set(n.p,[g.cx+rr*Math.cos(th),g.cy+rr*Math.sin(th)]);nodeR.set(n.p,n.r)});
-  }
-  const order=[];const items0=groups.filter(g=>g.c!=='P');
-  for(let i=0;;i++){let any=false;for(const g of items0){const n=g.nodes[i];if(n){any=true;order.push({p:n.p,txt:G.i[n.p-nM][1]})}}if(!any)break}
-  const xs=[mx-R0-60,mx+R0+60],ys=[my-R0,my+R0+30];
-  for(const g of groups){const lx=Math.cos(g.ang),ly=Math.sin(g.ang);xs.push(g.cx-g.rc-10+(lx<-.35?-230:0),g.cx+g.rc+10+(lx>.35?230:0));ys.push(g.cy-g.rc-(ly<-.35?40:20),g.cy+g.rc+(ly>.35?40:20))}
-  return {groups,tgt,nodeR,R0,order,box:[d3.min(xs),d3.min(ys),d3.max(xs),d3.max(ys)]};
+  if(peers.length)groups.push({c:'P',nodes:peers});
+  const nodeR=new Map(),tgt=new Map();
+  for(const g of groups)if(g.c!=='P')for(const n of g.nodes){nodeR.set(n.p,n.r);tgt.set(n.p,[G.xy[2*n.p],G.xy[2*n.p+1]])}
+  // labels: heaviest item of each group in turn
+  const order=[];const its=groups.filter(g=>g.c!=='P');
+  for(let i=0;;i++){let any=false;for(const g of its){const n=g.nodes[i];if(n){any=true;order.push({p:n.p,txt:G.i[n.p-nM][1]})}}if(!any)break}
+  const xs=[mx],ys=[my];for(const [x,y] of tgt.values()){xs.push(x);ys.push(y)}
+  // room for labels, which run sideways from their dots
+  const x0=d3.min(xs),x1=d3.max(xs),y0=d3.min(ys),y1=d3.max(ys),px=40+(x1-x0)*.18,py=40;
+  return {groups,tgt,nodeR,R0:Math.max(16,G.r[a]*1.3),order,box:[x0-px,y0-py,x1+px,y1+py]};
 }
 
 /* ---------- camera + tween ---------- */
