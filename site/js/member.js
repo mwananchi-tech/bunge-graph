@@ -16,9 +16,9 @@ async function isolate(a,selJ=null){
   }
   const L=isoLayout(a,iso.data);iso.L=L;
   iso.inM[a]=1;for(const [p] of L.tgt)iso.inI[p-nM]=1;
-  const end=Float32Array.from(G.xy);
+  const end=Float32Array.from(G.xy);for(const [p,[x,y]] of L.tgt){end[2*p]=x;end[2*p+1]=y}
   if(selJ!=null&&iso.inI[selJ]){iso.sel=selJ;iso.view='item'}
-  renderDrawer();tweenTo(end,0,700);camTo(fitBox(L.box),900);
+  renderDrawer();tweenTo(end,0,800);camTo(fitBox(L.box),900);
 }
 function release(){
   if(!iso)return;

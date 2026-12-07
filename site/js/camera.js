@@ -14,7 +14,15 @@ function isoLayout(a,data){
   const peers=((data&&data.peers)||[]).map(p=>({p:AIDX.get(p.id),w:p.k})).filter(d=>d.p!=null&&d.p!==a);
   if(peers.length)groups.push({c:'P',nodes:peers});
   const nodeR=new Map(),tgt=new Map();
-  for(const g of groups)if(g.c!=='P')for(const n of g.nodes){nodeR.set(n.p,n.r);tgt.set(n.p,[G.xy[2*n.p],G.xy[2*n.p+1]])}
+  // Far-off items (shared with many members, so laid out elsewhere) are pulled in along their own
+  // direction: within R they stay put, beyond it distance grows only logarithmically.
+  const its0=groups.filter(g=>g.c!=='P').flatMap(g=>g.nodes);
+  const dist=its0.map(n=>Math.hypot(G.xy[2*n.p]-mx,G.xy[2*n.p+1]-my)).sort((x,y)=>x-y);
+  const Rk=Math.max(140,d3.quantile(dist,.5)||0);
+  for(const n of its0){
+    const dx=G.xy[2*n.p]-mx,dy=G.xy[2*n.p+1]-my,d=Math.hypot(dx,dy)||1,d2=d<=Rk?d:Rk*(1+.45*Math.log(d/Rk));
+    nodeR.set(n.p,n.r);tgt.set(n.p,[mx+dx*d2/d,my+dy*d2/d]);
+  }
   // labels: heaviest item of each group in turn
   const order=[];const its=groups.filter(g=>g.c!=='P');
   for(let i=0;;i++){let any=false;for(const g of its){const n=g.nodes[i];if(n){any=true;order.push({p:n.p,txt:G.i[n.p-nM][1]})}}if(!any)break}
