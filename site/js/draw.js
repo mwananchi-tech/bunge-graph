@@ -61,6 +61,7 @@ function frame(){
     if(iso.sel!=null)ring(nM+iso.sel,3,3,col.red);
     if(hot&&hot.t==='i')ring(nM+hot.j,2,2,col.ink);
     faceAt(ma,mx,my,L.R0,ringOf(ma),4,k);
+    if(iso.loading){const a0=performance.now()/180;ctx.beginPath();ctx.arc(mx,my,L.R0+7/k,a0,a0+Math.PI*1.2);ctx.lineWidth=3/k;ctx.lineCap='round';ctx.strokeStyle=col.ink;ctx.globalAlpha=.85;ctx.stroke();ctx.lineCap='butt';ctx.globalAlpha=1}
     if(t>.6)isoLabels(L,k);
     if(k*L.R0>14)label(m[ma][1],mx,my+L.R0+20/k,k,16,800,col.ink);
   }

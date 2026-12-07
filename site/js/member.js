@@ -8,18 +8,32 @@ async function isolate(a,selJ=null){
   iso={a,data:shards.get(id)||null,sel:null,view:'over',L:null,inM:new Uint8Array(nM),inI:new Uint8Array(G.i.length)};
   card.hidden=true;$('empty').hidden=true;dr.hidden=false;dr.dataset.mode='member';renderDrawer();dr.scrollTop=0;
   setPanel(false,false);$('fopen').hidden=true;
-  if(!iso.data){
-    const sk=parseInt(id.slice(0,8),16)%40;
-    try{const sh=await getJSON(`data/s/${sk}.json`);for(const k in sh)shards.set(k,sh[k])}catch(err){dr.insertAdjacentHTML('beforeend',`<p class="hint">Could not load details: ${esc(err.message)}</p>`)}
-    if(!iso||iso.a!==a)return;
-    iso.data=shards.get(id)||null;
-  }
+  // The layout only needs the graph, so the focus animation starts at once; the member's
+  // details (summaries, peers) load alongside it behind a spinner.
   const L=isoLayout(a,iso.data);iso.L=L;
   iso.inM[a]=1;for(const [p] of L.tgt)iso.inI[p-nM]=1;
   const end=Float32Array.from(G.xy);for(const [p,[x,y]] of L.tgt){end[2*p]=x;end[2*p+1]=y}
   if(selJ!=null&&iso.inI[selJ]){iso.sel=selJ;iso.view='item'}
   renderDrawer();tweenTo(end,0,800);camTo(fitBox(L.box),900);
+  if(iso.data)return;
+  const me=iso;me.loading=true;spin();
+  try{await loadShard(id)}catch(err){if(iso===me)dr.insertAdjacentHTML('beforeend',`<p class="hint">Could not load details: ${esc(err.message)}</p>`)}
+  me.loading=false;paint();
+  if(iso!==me)return;
+  iso.data=shards.get(id)||null;
+  iso.L.groups=isoLayout(a,iso.data).groups;   // same positions, now with peers
+  renderDrawer();
 }
+const shardP=new Map();
+/** Fetch (once) the shard holding member id's details. */
+function loadShard(id){
+  const sk=parseInt(id.slice(0,8),16)%40;
+  if(!shardP.has(sk))shardP.set(sk,getJSON(`data/s/${sk}.json`).then(sh=>{for(const k in sh)shards.set(k,sh[k])},err=>{shardP.delete(sk);throw err}));
+  return shardP.get(sk);
+}
+let spinT=null;
+/** Keep repainting while a member's details load, so the canvas spinner turns. */
+function spin(){if(spinT||reduce)return;spinT=d3.timer(()=>{if(!iso||!iso.loading){spinT.stop();spinT=null;paint();return}paint()})}
 function release(){
   if(!iso)return;
   history.replaceState(null,'',location.pathname+location.search);document.title='Bunge Graph';
@@ -54,7 +68,8 @@ function tipFor(f){
 cv.addEventListener('pointermove',ev=>{
   if(!ready||ev.buttons)return;const b=cv.getBoundingClientRect(),px=ev.clientX-b.left,py=ev.clientY-b.top;const f=pickAt(px,py);
   if(f){tip.innerHTML=tipFor(f);tip.hidden=false;let x=px+14,y=py+14;if(x>b.width-310)x=px-310;if(y>b.height-100)y=py-90;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px'}else tip.hidden=true;
-  const same=(f&&hot&&f.t===hot.t&&f.j===hot.j)||(!f&&!hot);if(same)return;hot=f;cv.classList.toggle('hot',!!f);paint()});
+  const same=(f&&hot&&f.t===hot.t&&f.j===hot.j)||(!f&&!hot);if(same)return;
+  if(f&&f.t==='m'&&!iso)loadShard(G.m[f.j][0]).catch(()=>{});hot=f;cv.classList.toggle('hot',!!f);paint()});
 cv.addEventListener('pointerleave',()=>{hot=null;tip.hidden=true;paint()});
 cv.addEventListener('click',ev=>{
   if(!ready)return;const b=cv.getBoundingClientRect();const f=pickAt(ev.clientX-b.left,ev.clientY-b.top);
@@ -92,7 +107,7 @@ function renderDrawer(){
   <h2>${esc(r[1])}</h2><p class="meta">${esc([ix.con,r[3],houseName(r[2])].filter(Boolean).join(' · '))}</p>`;
   if(gn)h+=`<p class="gone">Not currently serving. ${esc(gn)}.</p>`;
   h+=`<p style="margin:8px 0 0">${ext(bh('members',r[0]),'Profile on Bunge Hub')}</p>`;
-  if(!d){h+=`<p class="hint">Loading contributions…</p>`;dr.innerHTML=h;bindDrawer();return}
+  if(!d){h+=`<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Loading contributions…</div><div class="skel"><i></i><i></i><i></i><i></i></div>`;dr.innerHTML=h;bindDrawer();return}
   const nt=d.topics.length,spk=d.topics.reduce((s,t)=>s+sumN(t.o),0)+d.bills.reduce((s,b)=>s+sumN(b.o),0);
   const same=INDEX.filter(x=>x.h===r[2]),rank=same.findIndex(x=>x.id===r[0])+1;
   h+=`<div class="stats"><div><b>${spk.toLocaleString()}</b><span>speeches</span></div><div><b>${nt.toLocaleString()}</b><span>topics</span></div><div><b>${d.bills.length}</b><span>bills</span></div><div><b>${d.bills.filter(b=>b.sp).length}</b><span>sponsored</span></div></div>

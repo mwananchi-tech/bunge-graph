@@ -120,6 +120,13 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .chip{display:inline-block;font:500 11px var(--sans);padding:2px 8px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 14%,var(--bg));color:var(--gold);margin-left:6px;vertical-align:3px}
 .link{height:auto;background:none;border:0;padding:0;color:var(--accent);font-size:13px;font-weight:500}
 .link:hover{background:none;text-decoration:underline}
+.loading{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--muted);font-size:14px}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--accent);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
+.skel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 16px}
+.skel i{height:58px;border-radius:var(--r);background:linear-gradient(90deg,var(--surface),color-mix(in srgb,var(--surface) 70%,var(--border)),var(--surface));background-size:200% 100%;animation:shimmer 1.2s ease-in-out infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
 .ai{font-size:12px;color:var(--muted);margin:10px 0 0;padding:6px 10px;border:1px dashed var(--border);border-radius:var(--r)}
 .note{font-size:12px;color:var(--muted);margin-top:24px;border-top:1px solid var(--border);padding-top:10px}
 @media(max-width:900px){.tag{display:none}}
