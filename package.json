@@ -1,6 +1,7 @@
 {
   "name": "bunge-graph",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "description": "A graph visualization of Kenya's 13th Parliament: every member and everything they spoke on.",
   "scripts": {
