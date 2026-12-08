@@ -6,7 +6,7 @@ async function isolate(a,selJ=null){
   if(location.hash!=='#m-'+id)history.replaceState(null,'','#m-'+id);
   document.title=`${G.m[a][1]} · Bunge Graph`;
   iso={a,data:shards.get(id)||null,sel:null,view:'over',L:null,inM:new Uint8Array(nM),inI:new Uint8Array(G.i.length)};
-  card.hidden=true;$('empty').hidden=true;dr.hidden=false;dr.dataset.mode='member';renderDrawer();dr.scrollTop=0;
+  card.hidden=true;$('empty').hidden=true;dr.hidden=false;sheetOpen();dr.dataset.mode='member';renderDrawer();dr.scrollTop=0;
   setPanel(false,false);$('fopen').hidden=true;
   // The layout only needs the graph, so the focus animation starts at once; the member's
   // details (summaries, peers) load alongside it behind a spinner.

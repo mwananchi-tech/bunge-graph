@@ -16,7 +16,7 @@ function selectGlobal(j,{cam=true}={}){
   pinned={t:'i',j};
   const h=itemHash(j);if(location.hash!==h)history.replaceState(null,'',h);
   document.title=`${G.i[j][1]} · Bunge Graph`;
-  card.hidden=true;$('empty').hidden=true;if(W<=720)setPanel(false,false);dr.hidden=false;dr.dataset.mode='item';renderItemPanel(j);dr.scrollTop=0;
+  card.hidden=true;$('empty').hidden=true;if(W<=720)setPanel(false,false);dr.hidden=false;sheetOpen();dr.dataset.mode='item';renderItemPanel(j);dr.scrollTop=0;
   paint();
   if(cam){const P=pos,pts=[nM+j,...G.iE[j].map(r=>G.e[r]).filter(a=>vm[a])];
     const xs=pts.map(p=>P[2*p]),ys=pts.map(p=>P[2*p+1]),pad=60;
