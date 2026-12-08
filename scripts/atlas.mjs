@@ -22,7 +22,7 @@ const out = await page.evaluate(
   async ({ ids, imgs, dead }) => {
     const C = 96, cols = 21, cv = document.createElement("canvas");
     cv.width = cv.height = C * cols;
-    const x = cv.getContext("2d");
+    const x = cv.getContext("2d", { willReadFrequently: true }); // CPU canvas: a GPU one can be reset mid-draw
     x.fillStyle = "#888";
     x.fillRect(0, 0, cv.width, cv.height);
     const map = {};
