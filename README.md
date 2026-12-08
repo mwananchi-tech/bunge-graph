@@ -30,3 +30,9 @@ To refresh the data you need Node 22, Python 3, `psql` and Playwright's Chromium
 npm ci && npx playwright install chromium-headless-shell
 DATABASE_URL=postgres://… npm run data
 ```
+
+## License
+
+The code is licensed under [GPL-3.0](LICENSE).
+
+The data in `site/data/` and the photos in `site/faces.jpg` are not covered by that license. The data comes from the Parliament of Kenya's public record, collected and processed by [msingi](https://github.com/mwananchi-tech/msingi), and the photos remain their owners'. AI-generated summaries are marked as such and may contain mistakes.
