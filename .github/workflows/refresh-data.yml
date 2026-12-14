@@ -1,7 +1,7 @@
 name: Refresh data
 
 # Rebuilds site/ from the Bunge Hub database every two weeks and commits the
-# result; the push to main redeploys the site on Vercel. Runs on the 2nd and
+# result; the push to main redeploys the site on Cloudflare. Runs on the 2nd and
 # 16th at 06:00 UTC, the day after msingi's scheduled ingestion (1st and 15th),
 # so new sittings are included.
 #

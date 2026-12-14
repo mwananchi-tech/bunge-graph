@@ -1,0 +1,8 @@
+# Cloudflare response headers (https://developers.cloudflare.com/workers/static-assets/headers/).
+# The data and the photo sprite change only when the refresh workflow runs,
+# every two weeks; serve them from cache for an hour, then revalidate.
+/data/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/faces.jpg
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
