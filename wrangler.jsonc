@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // A Worker with static assets only: Cloudflare serves site/ from its edge
+  // and no Worker code runs, so requests cost nothing.
+  "name": "bunge-graph",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+  },
+  // Workers Builds runs `wrangler preview` for branches other than main; the
+  // block can stay empty.
+  "previews": {},
+}

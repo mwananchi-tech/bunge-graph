@@ -22,6 +22,7 @@ Live at **[bunge-graph.mwananchi.tech](https://bunge-graph.mwananchi.tech)**.
 
 ```bash
 npm run serve            # http://localhost:8000
+npm run preview          # the same, served the way Cloudflare does (headers included), http://localhost:8787
 ```
 
 To refresh the data you need Node 22, Python 3, `psql` and Playwright's Chromium:
@@ -30,6 +31,10 @@ To refresh the data you need Node 22, Python 3, `psql` and Playwright's Chromium
 npm ci && npx playwright install chromium-headless-shell
 DATABASE_URL=postgres://… npm run data
 ```
+
+## Hosting
+
+The site is served by Cloudflare as a Worker with static assets only (`wrangler.jsonc`): no code runs on a request. Workers Builds deploys `main` on every push, including the refresh workflow's data commits. Cache headers for `site/data/` and `site/faces.jpg` are in `site/_headers`.
 
 ## License
 
